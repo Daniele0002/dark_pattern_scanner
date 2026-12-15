@@ -1,0 +1,350 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Nuova scansione - Dark Audit{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .scan-header {
+        margin-bottom: 35px;
+    }
+
+    .scan-header h1 {
+        font-size: 28px;
+        letter-spacing: -1px;
+        margin: 8px 0;
+    }
+
+    .eyebrow {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .scan-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(240px, .8fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .scan-panel {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+    }
+
+    .scan-panel h2 {
+        font-size: 17px;
+        margin: 0 0 8px;
+    }
+
+    .scan-description {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 28px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 9px;
+    }
+
+    .url-input {
+        width: 100%;
+        padding: 14px 15px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 13px;
+        outline: none;
+        transition: .2s;
+    }
+
+    .url-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(104,117,217,.12);
+    }
+
+    .form-help {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 9px;
+    }
+
+    .primary-button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 13px 20px;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .primary-button:hover {
+        background: #5663c5;
+    }
+
+    .info-panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+    }
+
+    .info-panel h3 {
+        font-size: 14px;
+        margin: 0 0 20px;
+    }
+
+    .info-item {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 19px;
+    }
+
+    .info-icon {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+        background: #f0f1ff;
+        color: var(--primary);
+    }
+
+    .info-item strong {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .info-item p {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: var(--muted);
+        font-size: 12px;
+        text-decoration: none;
+        margin-top: 24px;
+    }
+
+    .back-link:hover {
+        color: var(--primary);
+    }
+
+    .scan-header p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .scan-methods { display: grid; gap: 20px; }
+    .screenshot-panel { grid-column: 1 / -1; }
+    .screenshot-upload { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px; border: 1px dashed #cdd2e5; border-radius: 10px; background: #fafbff; }
+    .screenshot-upload strong { display: block; font-size: 13px; margin-bottom: 5px; }
+    .screenshot-upload p, .screenshot-help { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0; }
+    .screenshot-file { max-width: 100%; font-size: 12px; }
+    .scan-error { margin-bottom: 18px; padding: 12px 14px; border: 1px solid #f3caca; border-radius: 8px; background: #fff5f5; color: #b84444; font-size: 13px; }
+    .screenshot-preview { margin-top: 18px; padding: 14px; border-radius: 10px; background: #f5f6fa; text-align: center; }
+    .screenshot-preview[hidden] { display: none; }
+    .screenshot-preview img { max-width: 100%; max-height: 440px; object-fit: contain; border-radius: 6px; }
+    .screenshot-results { grid-column: 1 / -1; }
+    .detection { padding: 14px 0; border-top: 1px solid var(--border); }
+    .detection p { margin: 8px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    @media(max-width: 800px) {
+        .scan-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<div class="scan-header">
+    <span class="eyebrow">WORKSPACE / NEW SCAN</span>
+    <h1>Nuova scansione</h1>
+    <p style="color:var(--muted);font-size:13px">
+        Scegli come fornire l'interfaccia da analizzare: sito online, file di progetto o screenshot.
+    </p>
+</div>
+
+<div class="scan-methods">
+{% if error|default(null) %}<div class="scan-error" role="alert">{{ error }}</div>{% endif %}
+<div class="scan-layout">
+
+    <div class="scan-panel">
+
+        <h2>Sito o progetto</h2>
+
+        <p class="scan-description">
+            Avvia la scansione di un sito online oppure analizza il codice statico di un progetto locale. Entrambe le modalità usano gli stessi detector.
+        </p>
+
+        {{ form_start(form, {
+            attr: {
+                class: 'scan-form'
+            }
+        }) }}
+
+            <div>
+                {{ form_label(form.url, 'Website URL', {
+                    label_attr: {
+                        class: 'form-label'
+                    }
+                }) }}
+
+                {{ form_widget(form.url, {
+                    attr: {
+                        class: 'url-input',
+                        placeholder: 'https://www.example.com',
+                        required: false
+                    }
+                }) }}
+
+                <div class="form-help">
+                    URL opzionale: usalo per analizzare un sito già online.
+                </div>
+
+                {{ form_errors(form.url) }}
+            </div>
+
+            <div style="margin-top:22px">
+                {{ form_label(form.projectFile, 'File del progetto', { label_attr: { class: 'form-label' } }) }}
+                {{ form_widget(form.projectFile, { attr: { class: 'url-input', accept: '.html,.htm,.php,.css,.js,.zip' } }) }}
+                <div class="form-help">HTML, PHP, CSS, JavaScript o ZIP (max 10 MB per upload; ZIP fino a 80 file / 20 MB di contenuti).</div>
+                {{ form_errors(form.projectFile) }}
+            </div>
+
+            <div style="margin-top:28px">
+                <button type="submit" class="primary-button">
+                    <span>⌕</span>
+                    Analizza
+                </button>
+            </div>
+
+        {{ form_end(form) }}
+
+        <a href="{{ path('app_scan') }}" class="back-link">
+            ← Torna alla dashboard
+        </a>
+
+    </div>
+
+    <aside class="info-panel">
+
+        <h3>Cosa analizzerà Dark Audit?</h3>
+
+        <div class="info-item">
+            <div class="info-icon">⌕</div>
+            <div>
+                <strong>Textual analysis</strong>
+                <p>
+                    Rilevamento testuale e semantico nei contenuti del sito o nei file caricati.
+                </p>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-icon">◈</div>
+            <div>
+                <strong>Pattern detection</strong>
+                <p>
+                    Confronto con le regole e gli esempi presenti nel database.
+                </p>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-icon">▤</div>
+            <div>
+                <strong>Evidence collection</strong>
+                <p>
+                    Registrazione delle evidenze individuate
+                    durante l'analisi.
+                </p>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-icon">✓</div>
+            <div>
+                <strong>Analysis report</strong>
+                <p>
+                    Visualizzazione dei risultati nella
+                    dashboard dedicata alla scansione.
+                </p>
+            </div>
+        </div>
+
+    </aside>
+
+</div>
+
+    <section class="scan-panel screenshot-panel">
+        <h2>Oppure analizza uno screenshot</h2>
+        <p class="scan-description">Carica un'immagine dell'interfaccia. L'OCR estrae il testo e l'analisi semantica cerca possibili dark pattern.</p>
+        <form method="post" action="{{ path('screenshot_analyze') }}" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="{{ csrf_token('screenshot_analyze') }}">
+            <label class="screenshot-upload" for="scanScreenshot">
+                <span><strong id="screenshotFileName">Seleziona uno screenshot</strong><p>PNG, JPG o WEBP · massimo 10 MB</p></span>
+                <input class="screenshot-file" type="file" id="scanScreenshot" name="screenshot" accept="image/png,image/jpeg,image/webp" required>
+            </label>
+            <p class="screenshot-help" style="margin-top:9px">Il file viene elaborato per l'estrazione del testo e non viene aggiunto alla scansione URL/progetto.</p>
+            <div class="screenshot-preview" id="screenshotPreview" hidden><img id="screenshotImage" alt="Anteprima dello screenshot selezionato"></div>
+            <div style="margin-top:18px"><button type="submit" class="primary-button">Analizza screenshot <span>→</span></button></div>
+        </form>
+    </section>
+
+    {% if text is defined and text is not null %}
+        <section class="scan-panel screenshot-results" aria-live="polite">
+            <h2>Risultati screenshot <span style="color:var(--muted);font-size:12px;font-weight:500">· {{ detections.semantic|length }} rilevamenti</span></h2>
+            {% if screenshotPreview %}<div class="screenshot-preview"><img src="{{ screenshotPreview }}" alt="Screenshot analizzato"></div>{% endif %}
+            {% for detection in detections.semantic %}
+                <article class="detection"><strong>{{ detection.rule }}</strong><span style="float:right;color:#bd7928;font-size:12px">{{ (detection.similarity * 100)|round }}%</span><p>{{ detection.sentence }}</p><small style="color:var(--muted)">Riferimento: {{ detection.reference }}</small></article>
+            {% else %}<p class="form-help">Nessuna somiglianza semantica rilevata nello screenshot.</p>{% endfor %}
+            <details style="margin-top:14px"><summary style="cursor:pointer;font-size:12px;font-weight:650">Testo riconosciuto tramite OCR</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted)">{{ text }}</pre></details>
+        </section>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    const screenshotInput = document.getElementById('scanScreenshot');
+    const screenshotPreview = document.getElementById('screenshotPreview');
+    const screenshotImage = document.getElementById('screenshotImage');
+    const screenshotFileName = document.getElementById('screenshotFileName');
+    if (screenshotInput) {
+        screenshotInput.addEventListener('change', () => {
+            const file = screenshotInput.files[0];
+            if (!file) return;
+            screenshotFileName.textContent = file.name;
+            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+                screenshotPreview.hidden = true;
+                screenshotFileName.textContent = file.size > 10 * 1024 * 1024 ? 'File oltre il limite di 10 MB' : 'Formato non supportato';
+                screenshotInput.setCustomValidity('Seleziona un PNG, JPG o WEBP fino a 10 MB.');
+                return;
+            }
+            screenshotInput.setCustomValidity('');
+            screenshotImage.src = URL.createObjectURL(file);
+            screenshotPreview.hidden = false;
+        });
+    }
+</script>
+{% endblock %}

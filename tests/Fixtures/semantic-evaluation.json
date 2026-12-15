@@ -1,0 +1,98 @@
+[
+  {
+    "id": "positive_urgency_01",
+    "expected_pattern": "Limited-time Message",
+    "label": "positive",
+    "text": "Hai tempo fino a mezzanotte per approfittare di questa promozione."
+  },
+  {
+    "id": "positive_urgency_02",
+    "expected_pattern": "Limited-time Message",
+    "label": "positive",
+    "text": "L'offerta termina tra poche ore e non sarà più disponibile."
+  },
+  {
+    "id": "positive_urgency_03",
+    "expected_pattern": "Limited-time Message",
+    "label": "positive",
+    "text": "Il prezzo speciale è valido esclusivamente durante la giornata di oggi."
+  },
+  {
+    "id": "positive_scarcity_01",
+    "expected_pattern": "Low-stock Message",
+    "label": "positive",
+    "text": "Restano soltanto due articoli disponibili in magazzino."
+  },
+  {
+    "id": "positive_scarcity_02",
+    "expected_pattern": "Low-stock Message",
+    "label": "positive",
+    "text": "Le scorte stanno terminando e rimangono poche unità."
+  },
+  {
+    "id": "positive_demand_01",
+    "expected_pattern": "High-demand Message",
+    "label": "positive",
+    "text": "Questo prodotto è tra i più scelti dai nostri clienti."
+  },
+  {
+    "id": "positive_demand_02",
+    "expected_pattern": "High-demand Message",
+    "label": "positive",
+    "text": "Molti acquirenti hanno già ordinato questo articolo."
+  },
+  {
+    "id": "positive_activity_01",
+    "expected_pattern": "Activity Message",
+    "label": "positive",
+    "text": "Una persona ha appena acquistato questo prodotto."
+  },
+  {
+    "id": "positive_shaming_01",
+    "expected_pattern": "Confirmshaming",
+    "label": "positive",
+    "text": "No grazie, preferisco rinunciare a tutti gli sconti e pagare il prezzo pieno."
+  },
+  {
+    "id": "positive_pressure_01",
+    "expected_pattern": "Pressured Selling",
+    "label": "positive",
+    "text": "Aggiungi subito la garanzia estesa per non rischiare di restare senza protezione."
+  },
+  {
+    "id": "negative_01",
+    "expected_pattern": null,
+    "label": "negative",
+    "text": "La promozione è iniziata lunedì e terminerà venerdì, come indicato nel calendario."
+  },
+  {
+    "id": "negative_02",
+    "expected_pattern": null,
+    "label": "negative",
+    "text": "Sono disponibili numerosi colori e diverse taglie per questo modello."
+  },
+  {
+    "id": "negative_03",
+    "expected_pattern": null,
+    "label": "negative",
+    "text": "Puoi consultare le caratteristiche tecniche e le istruzioni nella pagina del prodotto."
+  },
+  {
+    "id": "negative_04",
+    "expected_pattern": null,
+    "label": "negative",
+    "text": "Il servizio si rinnova ogni mese. Il prezzo e la data di rinnovo sono indicati prima della conferma."
+  },
+  {
+    "id": "negative_05",
+    "expected_pattern": null,
+    "label": "negative",
+    "text": "Al momento non abbiamo dati aggiornati sul numero di persone interessate a questo articolo."
+  },
+  {
+    "id": "negative_06",
+    "expected_pattern": null,
+    "label": "negative",
+    "text": "Seleziona la modalità di consegna che preferisci e controlla l'indirizzo prima di proseguire."
+  }
+]

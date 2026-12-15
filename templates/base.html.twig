@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dark Audit{% endblock %}</title>
+
+    <style>
+        :root {
+            --sidebar: #171b29;
+            --sidebar-hover: #252b3c;
+            --background: #f5f6fa;
+            --surface: #ffffff;
+            --text: #202637;
+            --muted: #8991a3;
+            --border: #e8eaf0;
+            --primary: #6875d9;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: var(--sidebar);
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 32px;
+            font-size: 19px;
+            font-weight: 750;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            width: 35px;
+            height: 35px;
+            background: #30395c;
+            color: #aab4ff;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .nav-label {
+            color: #747e95;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 12px 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #aab2c3;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: #30395c;
+            color: white;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px 12px 0;
+            color: #747e95;
+            font-size: 11px;
+            border-top: 1px solid #303647;
+        }
+
+        /* MAIN */
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 68px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 38px;
+        }
+
+        .topbar-label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: #e8eaff;
+            color: var(--primary);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .page-content {
+            width: 100%;
+            max-width: 1500px;
+            padding: 36px 40px;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .app-footer {
+            padding: 18px 40px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 760px) {
+            .sidebar {
+                width: 65px;
+                min-width: 65px;
+                padding: 20px 8px;
+            }
+
+            .brand {
+                justify-content: center;
+                padding: 0 0 30px;
+            }
+
+            .brand-name,
+            .nav-label,
+            .nav-text,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .nav-link {
+                justify-content: center;
+                padding: 13px 5px;
+            }
+
+            .nav-icon {
+                font-size: 19px;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .page-content {
+                padding: 24px 16px;
+            }
+
+            .app-footer {
+                padding: 18px;
+            }
+        }
+    </style>
+
+    {% block stylesheets %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">⌕</div>
+            <span class="brand-name">Dark Audit</span>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="{{ path('app_scan') }}" class="nav-link
+                {% if app.request.attributes.get('_route') == 'app_scan' %}active{% endif %}">
+                <span class="nav-icon">▦</span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+
+            <a href="{{ path('scan_new') }}" class="nav-link
+                {% if app.request.attributes.get('_route') in ['scan_new', 'screenshot_analyze'] %}active{% endif %}">
+                <span class="nav-icon">⌕</span>
+                <span class="nav-text">Nuova scansione</span>
+            </a>
+
+        </nav>
+
+        
+
+        <div class="sidebar-footer">
+            DARK AUDIT · VERSION 1.0
+        </div>
+
+    </aside>
+
+    <div class="main-area">
+
+        <header class="topbar">
+            <span class="topbar-label">
+                Workspace / Dark Pattern Analysis
+            </span>
+
+            <div class="user-avatar">DA</div>
+        </header>
+
+        <main class="page-content">
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            Dark Audit · 2026 · Website Analysis Platform
+        </footer>
+
+    </div>
+
+</div>
+
+{% block javascripts %}{% endblock %}
+
+</body>
+</html>

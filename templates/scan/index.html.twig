@@ -1,0 +1,380 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Overview - Dark Audit{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .overview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+
+    .overview-header h1 {
+        font-size: 28px;
+        letter-spacing: -1px;
+        margin: 8px 0;
+    }
+
+    .eyebrow {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .primary-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+        padding: 12px 18px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+    .primary-button:hover {
+        background: #5663c5;
+        color: white;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+
+    .stat-card, .panel {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .stat-value {
+        font-size: 30px;
+        font-weight: 750;
+        letter-spacing: -1px;
+        margin: 12px 0 4px;
+    }
+
+    .stat-description {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .panel {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 22px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .scan-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .scan-table th {
+        color: var(--muted);
+        background: #fafbfc;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        font-weight: 700;
+    }
+
+    .scan-table th, .scan-table td {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .scan-table td {
+        font-size: 12px;
+    }
+
+    .scan-table tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .scan-url {
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .scan-url:hover {
+        color: var(--primary);
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .status-completed {
+        background: #e7f6ed;
+        color: #25834a;
+    }
+
+    .status-failed {
+        background: #fdeaea;
+        color: #bd4141;
+    }
+
+    .status-running {
+        background: #e9efff;
+        color: #4968bd;
+    }
+
+    .status-pending {
+        background: #f0f1f4;
+        color: #687080;
+    }
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-state h3 {
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    @media (max-width: 950px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .overview-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 15px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<div class="overview-header">
+    <div>
+        <span class="eyebrow">WORKSPACE / OVERVIEW</span>
+        <h1>Dashboard</h1>
+        <p style="color:var(--muted);font-size:13px;margin:0">
+            Monitora le scansioni e i potenziali Dark Pattern individuati.
+        </p>
+    </div>
+
+    <a href="{{ path('scan_new') }}" class="primary-button">
+        <span>＋</span>
+        Nuova scansione
+    </a>
+    
+</div>
+
+{# STATISTICHE #}
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="stat-label">Scansioni totali</span>
+        <div class="stat-value">{{ stats.totalScans }}</div>
+        <span class="stat-description">Scansioni registrate</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Completate</span>
+        <div class="stat-value">{{ stats.completedScans }}</div>
+        <span class="stat-description">Processi terminati correttamente</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Rilevamenti</span>
+        <div class="stat-value">{{ stats.totalDetections }}</div>
+        <span class="stat-description">Evidenze registrate nel database</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Scansioni fallite</span>
+        <div class="stat-value">{{ stats.failedScans }}</div>
+        <span class="stat-description">Processi terminati con errore</span>
+    </div>
+
+</div>
+
+{# STORICO SCANSIONI #}
+<div class="panel">
+
+    <div class="panel-header">
+        <div>
+            <h2>Storico scansioni</h2>
+            <span style="color:var(--muted);font-size:11px">
+                Tutte le analisi effettuate
+            </span>
+        </div>
+
+        <span class="eyebrow">
+            {{ stats.totalScans }} TOTALI
+        </span>
+    </div>
+
+    {% if scans is not empty %}
+
+        <div class="table-wrapper">
+            <table class="scan-table">
+                <thead>
+                    <tr>
+                        <th>Website</th>
+                        <th>Data</th>
+                        <th>Rilevamenti</th>
+                        <th>Stato</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for scan in scans %}
+                        <tr>
+                            <td>
+                                <a class="scan-url"
+                                   href="{{ path('scan_show', {id: scan.id}) }}">
+                                    {{ scan.url }}
+                                </a>
+                            </td>
+
+                            <td>
+                                {{ scan.startedAt
+                                    ? scan.startedAt|date('d/m/Y H:i')
+                                    : '—' }}
+                            </td>
+
+                            <td>
+                                {{ scan.scanResults|length }}
+                            </td>
+
+                            <td>
+                                <span class="status status-{{ scan.status }}">
+                                    {% if scan.status == 'completed' %}
+                                        Completata
+                                    {% elseif scan.status == 'failed' %}
+                                        Fallita
+                                    {% elseif scan.status == 'running' %}
+                                        In corso
+                                    {% else %}
+                                        {{ scan.status }}
+                                    {% endif %}
+                                </span>
+                            </td>
+
+                            <td>
+    <div style="display:flex;align-items:center;gap:16px">
+
+        <a href="{{ path('scan_show', {id: scan.id}) }}"
+           style="color:var(--primary);text-decoration:none;font-weight:600">
+            Dettagli →
+        </a>
+
+        <form
+            method="post"
+            action="{{ path('app_scan_delete', {id: scan.id}) }}"
+            onsubmit="return confirm('Sei sicuro di voler eliminare questa scansione? L’operazione è irreversibile.');"
+        >
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('delete' ~ scan.id) }}"
+            >
+
+            <button type="submit" style="
+                background: none;
+                border: none;
+                color: #bd4141;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                padding: 0;
+            ">
+                Elimina
+            </button>
+        </form>
+
+    </div>
+</td>
+                            
+                        </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <h3>Nessuna scansione disponibile</h3>
+            <p>Avvia la tua prima analisi per iniziare a utilizzare Dark Audit.</p>
+
+            <a href="{{ path('scan_new') }}" class="primary-button">
+                Avvia la prima scansione
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

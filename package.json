@@ -1,0 +1,27 @@
+{
+  "name": "dark_pattern_scanner",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Daniele0002/dark-audit.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Daniele0002/dark-audit/issues"
+  },
+  "homepage": "https://github.com/Daniele0002/dark-audit#readme",
+  "dependencies": {
+    "playwright": "^1.65.1"
+  }
+}

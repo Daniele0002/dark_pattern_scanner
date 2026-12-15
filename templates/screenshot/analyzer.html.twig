@@ -1,0 +1,969 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Screenshot Analyzer · Dark Audit{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .scanner-page {
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    .scanner-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+
+    .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #6875d9;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .eyebrow-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #6875d9;
+    }
+
+    .scanner-heading h1 {
+        margin: 0;
+        font-size: clamp(26px, 3vw, 34px);
+        letter-spacing: -1.2px;
+        font-weight: 750;
+        color: #202637;
+    }
+
+    .scanner-heading p {
+        margin: 10px 0 0;
+        max-width: 570px;
+        color: #8991a3;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .privacy-note {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        padding: 10px 13px;
+        background: #fff;
+        border: 1px solid #e8eaf0;
+        border-radius: 9px;
+        color: #727b8e;
+        font-size: 12px;
+    }
+
+    .scanner-card {
+        background: #fff;
+        border: 1px solid #e8eaf0;
+        border-radius: 16px;
+        box-shadow: 0 5px 24px rgba(32, 38, 55, .035);
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    .card-header {
+        padding: 22px 26px;
+        border-bottom: 1px solid #edf0f5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .card-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #202637;
+    }
+
+    .card-subtitle {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: #8991a3;
+    }
+
+    .step-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #6875d9;
+        background: #f0f1ff;
+        padding: 7px 10px;
+        border-radius: 7px;
+        white-space: nowrap;
+    }
+
+    .upload-content {
+        padding: 26px;
+    }
+
+    .upload-zone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 220px;
+        padding: 30px;
+        border: 1.5px dashed #cdd2e5;
+        border-radius: 12px;
+        background: #fafbff;
+        text-align: center;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragging {
+        border-color: #6875d9;
+        background: #f3f4ff;
+    }
+
+    .upload-icon {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        background: #e9ebff;
+        color: #6875d9;
+        border-radius: 14px;
+        font-size: 25px;
+        margin-bottom: 16px;
+    }
+
+    .upload-zone strong {
+        color: #30384b;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .upload-zone span {
+        color: #8991a3;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .upload-zone .file-name {
+        margin-top: 12px;
+        color: #6875d9;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .upload-input {
+        display: none;
+    }
+    .screenshot-preview {
+    margin-top: 24px;
+    border: 1px solid #e8eaf0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.screenshot-preview[hidden] {
+    display: none;
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf0f5;
+    color: #30384b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#previewDimensions {
+    color: #8991a3;
+    font-weight: 400;
+}
+
+.preview-image-container {
+    padding: 20px;
+    background: #f7f8fb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#previewImage {
+    display: block;
+    max-width: 100%;
+    max-height: 600px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 4px 18px rgba(32, 38, 55, .08);
+}
+
+    .upload-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    .file-hint {
+        color: #8991a3;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .primary-button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        border-radius: 9px;
+        padding: 13px 20px;
+        background: #6875d9;
+        color: white;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .primary-button:hover {
+        background: #5663c7;
+        transform: translateY(-1px);
+    }
+
+    .primary-button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .error-message {
+        padding: 14px 17px;
+        margin-bottom: 22px;
+        border: 1px solid #f3caca;
+        background: #fff5f5;
+        color: #b84444;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .results-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 34px 0 18px;
+    }
+
+    .results-heading h2 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: -.5px;
+        color: #202637;
+    }
+
+    .results-heading p {
+        margin: 6px 0 0;
+        color: #8991a3;
+        font-size: 12px;
+    }
+
+    .result-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 28px;
+        padding: 0 9px;
+        background: #f0f1ff;
+        color: #6875d9;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .result-panel {
+        background: #fff;
+        border: 1px solid #e8eaf0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .result-panel-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .result-symbol {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: #f0f1ff;
+        color: #6875d9;
+        font-size: 17px;
+    }
+
+    .result-panel-header h3 {
+        margin: 0;
+        font-size: 14px;
+        color: #30384b;
+    }
+
+    .result-panel-header p {
+        margin: 5px 0 0;
+        color: #8991a3;
+        font-size: 11px;
+    }
+
+    .result-list {
+        padding: 10px 18px 18px;
+    }
+
+    .detection-item {
+        padding: 15px 2px;
+        border-bottom: 1px solid #f0f1f5;
+    }
+
+    .detection-item:last-child {
+        border-bottom: 0;
+    }
+
+    .detection-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 9px;
+    }
+
+    .detection-name {
+        color: #30384b;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .detection-score {
+        flex-shrink: 0;
+        padding: 5px 8px;
+        background: #fff5e8;
+        color: #bd7928;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 750;
+    }
+
+    .detection-quote {
+        margin: 0;
+        padding: 10px 12px;
+        background: #f7f8fb;
+        border-left: 3px solid #d9def5;
+        border-radius: 0 7px 7px 0;
+        color: #687184;
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .detection-meta {
+        margin-top: 9px;
+        color: #9aa1b0;
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .empty-results {
+        padding: 34px 20px;
+        text-align: center;
+        color: #8991a3;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .empty-results strong {
+        display: block;
+        margin-bottom: 7px;
+        color: #596174;
+        font-size: 13px;
+    }
+
+    .ocr-panel {
+        margin-top: 22px;
+        background: #fff;
+        border: 1px solid #e8eaf0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .ocr-panel summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 24px;
+        cursor: pointer;
+        list-style: none;
+        color: #30384b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .ocr-panel summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .ocr-panel summary::after {
+        content: "+";
+        color: #6875d9;
+        font-size: 20px;
+        font-weight: 400;
+    }
+
+    .ocr-panel[open] summary::after {
+        content: "−";
+    }
+
+    .ocr-text {
+        margin: 0;
+        padding: 22px 24px;
+        border-top: 1px solid #edf0f5;
+        background: #fafbfe;
+        color: #687184;
+        font: 12px/1.8 ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 420px;
+        overflow: auto;
+    }
+
+    .scanner-footnote {
+        margin-top: 18px;
+        color: #9aa1b0;
+        font-size: 11px;
+        line-height: 1.7;
+    }
+    .screenshot-preview {
+    margin-top: 24px;
+    border: 1px solid #e5e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.screenshot-preview[hidden] {
+    display: none;
+}
+
+.preview-header,
+.preview-toolbar,
+.preview-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 18px;
+}
+
+.preview-header {
+    border-bottom: 1px solid #edf0f5;
+}
+
+.preview-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #30384b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.preview-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6875d9;
+}
+
+#previewDimensions {
+    color: #8991a3;
+    font-size: 11px;
+}
+
+.preview-toolbar {
+    background: #fafbfe;
+    border-bottom: 1px solid #edf0f5;
+    color: #687184;
+    font-size: 11px;
+}
+
+.preview-zoom {
+    color: #8991a3;
+}
+
+.preview-image-container {
+    padding: 28px;
+    background: #f1f3f8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+}
+
+.preview-image-stage {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    background: #fff;
+    border-radius: 5px;
+    box-shadow: 0 8px 30px rgba(32, 38, 55, .12);
+}
+
+#previewImage {
+    display: block;
+    max-width: 100%;
+    max-height: 650px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 5px;
+}
+
+.preview-footer {
+    border-top: 1px solid #edf0f5;
+    color: #8991a3;
+    font-size: 10px;
+}
+
+.preview-legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e8a23a;
+}
+
+@media (max-width: 600px) {
+    .preview-image-container {
+        padding: 12px;
+        min-height: 180px;
+    }
+
+    .preview-header,
+    .preview-toolbar,
+    .preview-footer {
+        padding: 12px;
+    }
+}
+
+    @media (max-width: 900px) {
+        .results-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .scanner-heading {
+            flex-direction: column;
+        }
+
+        .privacy-note {
+            white-space: normal;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .card-header,
+        .upload-content {
+            padding: 18px;
+        }
+
+        .upload-zone {
+            min-height: 190px;
+            padding: 22px 15px;
+        }
+
+        .upload-footer {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .primary-button {
+            width: 100%;
+        }
+
+        .results-heading {
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="scanner-page">
+
+    <div class="scanner-heading">
+        <div>
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                Visual analysis
+            </div>
+
+            <h1>Screenshot Analyzer</h1>
+
+            <p>
+                Analizza le interfacce visive e individua possibili dark pattern
+                attraverso il riconoscimento del testo e l'analisi semantica.
+            </p>
+        </div>
+
+        <div class="privacy-note">
+            <span>⌑</span>
+            Analisi locale dello screenshot
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <section class="scanner-card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Carica uno screenshot</h2>
+                <p class="card-subtitle">
+                    Seleziona un'immagine dell'interfaccia da analizzare.
+                </p>
+            </div>
+
+            <span class="step-label">STEP 01</span>
+        </div>
+
+        <div class="upload-content">
+            <form
+                method="post"
+                action="{{ path('screenshot_analyze') }}"
+                enctype="multipart/form-data"
+            >
+                <input
+                    type="hidden"
+                    name="_token"
+                    value="{{ csrf_token('screenshot_analyze') }}"
+                >
+
+                <label class="upload-zone" id="uploadZone" for="screenshotInput">
+                    <div class="upload-icon">↑</div>
+
+                    <strong>Trascina qui il tuo screenshot</strong>
+
+                    <span>
+                        oppure clicca per selezionare un file dal computer
+                    </span>
+
+                    <span class="file-name" id="fileName">
+                        PNG, JPG o WEBP · massimo 10 MB
+                    </span>
+                </label>
+
+                <input
+                    class="upload-input"
+                    type="file"
+                    id="screenshotInput"
+                    name="screenshot"
+                    accept="image/png,image/jpeg,image/webp"
+                    required
+                >
+               <div
+    class="screenshot-preview"
+    id="screenshotPreview"
+    {% if screenshotPreview is not defined or not screenshotPreview %}
+        hidden
+    {% endif %}
+>
+    <div class="preview-header">
+        <div class="preview-title">
+            <span class="preview-status-dot"></span>
+            <span>Canvas di ispezione</span>
+        </div>
+
+        <span id="previewDimensions"></span>
+    </div>
+
+    <div class="preview-toolbar">
+        <span id="previewFileName">Screenshot selezionato</span>
+        <span class="preview-zoom">Adattamento automatico</span>
+    </div>
+
+    <div class="preview-image-container">
+        <div class="preview-image-stage">
+            <img
+    id="previewImage"
+    src="{{ screenshotPreview|default('') }}"
+    alt="Screenshot da ispezionare"
+>
+        </div>
+    </div>
+
+    <div class="preview-footer">
+        <span>Area di analisi visiva</span>
+        <span class="preview-legend">
+            <span class="legend-dot"></span>
+            Rilevamenti
+        </span>
+    </div>
+</div>
+    
+</div>
+
+                <div class="upload-footer">
+                    <div class="file-hint">
+                        L'immagine verrà elaborata tramite OCR e analisi semantica.
+                    </div>
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                        id="analyzeButton"
+                        disabled
+                    >
+                        Analizza screenshot
+                        <span>→</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    {% if text is not null %}
+        {% set semanticCount = detections.semantic|length %}
+
+        <div class="results-heading">
+            <div>
+                <h2>Risultati dell'analisi</h2>
+                <p>
+                    L'analisi è completata. Verifica i rilevamenti e il testo estratto.
+                </p>
+            </div>
+
+            <span class="step-label">COMPLETED</span>
+        </div>
+
+        <div class="results-grid" style="grid-template-columns: minmax(0, 1fr);">
+
+            {# RILEVAMENTO SEMANTICO #}
+            <section class="result-panel">
+                <div class="result-panel-header">
+                    <div class="result-symbol">◈</div>
+
+                    <div>
+                        <h3>Rilevamento semantico</h3>
+                        <p>Rilevamenti individuati dal motore semantico</p>
+                    </div>
+
+                    <span class="result-count" style="margin-left:auto">
+                        {{ semanticCount }}
+                    </span>
+                </div>
+
+                {% if semanticCount > 0 %}
+                    <div class="result-list">
+                        {% for detection in detections.semantic %}
+                            <article class="detection-item">
+                                <div class="detection-top">
+                                    <div class="detection-name">
+                                        {{ detection.rule }}
+                                    </div>
+
+                                    <span class="detection-score">
+                                        {{ (detection.similarity * 100)|round }}%
+                                    </span>
+                                </div>
+
+                                <blockquote class="detection-quote">
+                                    {{ detection.sentence }}
+                                </blockquote>
+
+                                <div class="detection-meta">
+                                    Riferimento:
+                                    {{ detection.reference }}
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-results">
+                        <strong>Nessuna somiglianza rilevata</strong>
+                        Il modello non ha restituito corrispondenze semantiche.
+                    </div>
+                {% endif %}
+            </section>
+
+        </div>
+
+        <details class="ocr-panel">
+            <summary>
+                Testo riconosciuto tramite OCR
+            </summary>
+
+            <pre class="ocr-text">{{ text }}</pre>
+        </details>
+
+        <p class="scanner-footnote">
+            I risultati semantici indicano somiglianze con le regole del database
+            e non costituiscono, da soli, una conferma definitiva di un dark pattern.
+        </p>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    const input = document.getElementById('screenshotInput');
+const zone = document.getElementById('uploadZone');
+const fileName = document.getElementById('fileName');
+const button = document.getElementById('analyzeButton');
+
+const preview = document.getElementById('screenshotPreview');
+const previewImage = document.getElementById('previewImage');
+const previewDimensions = document.getElementById('previewDimensions');
+
+let previewUrl = null;
+
+    if (input && zone && fileName && button) {
+        function updateFile(file) {
+    if (!file) {
+        fileName.textContent = 'PNG, JPG o WEBP · massimo 10 MB';
+        button.disabled = true;
+        preview.hidden = true;
+        previewImage.src = '';
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        return;
+    }
+
+    const allowedTypes = [
+        'image/png',
+        'image/jpeg',
+        'image/webp'
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        fileName.textContent = 'Formato non supportato';
+        button.disabled = true;
+        preview.hidden = true;
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        fileName.textContent = 'File troppo grande · massimo 10 MB';
+        button.disabled = true;
+        preview.hidden = true;
+        return;
+    }
+
+    fileName.textContent = file.name;
+    document.getElementById('previewFileName').textContent = file.name;
+    button.disabled = false;
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+
+    previewUrl = URL.createObjectURL(file);
+
+    previewImage.onload = function () {
+        previewDimensions.textContent =
+            previewImage.naturalWidth +
+            ' × ' +
+            previewImage.naturalHeight +
+            ' px';
+
+        preview.hidden = false;
+    };
+
+    previewImage.src = previewUrl;
+}
+
+if (previewImage && previewImage.src) {
+    previewImage.addEventListener('load', function () {
+        previewDimensions.textContent =
+            previewImage.naturalWidth + ' × ' +
+            previewImage.naturalHeight + ' px';
+
+        preview.hidden = false;
+    });
+
+    if (previewImage.complete && previewImage.naturalWidth > 0) {
+        previewDimensions.textContent =
+            previewImage.naturalWidth + ' × ' +
+            previewImage.naturalHeight + ' px';
+
+        preview.hidden = false;
+    }
+}
+        input.addEventListener('change', function () {
+            updateFile(input.files[0]);
+        });
+
+        zone.addEventListener('dragover', function (event) {
+            event.preventDefault();
+            zone.classList.add('dragging');
+        });
+
+        zone.addEventListener('dragleave', function () {
+            zone.classList.remove('dragging');
+        });
+
+        zone.addEventListener('drop', function (event) {
+            event.preventDefault();
+            zone.classList.remove('dragging');
+
+            const file = event.dataTransfer.files[0];
+
+            if (file) {
+                input.files = event.dataTransfer.files;
+                updateFile(file);
+            }
+        });
+    }
+</script>
+{% endblock %}
